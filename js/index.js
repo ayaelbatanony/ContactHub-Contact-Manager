@@ -13,15 +13,21 @@ var updateContactBtn = document.getElementById("editBtn");
 var contactsData = [];
 var currentIndex;
 var searchInput = document.getElementById("searchInput");
-var regex = { contactName: { value: /^[a-zA-Z\s]{2,50}$/, isValid: false },
+var regex = {
+  contactName: { value: /^[a-zA-Z\s]{2,50}$/, isValid: false },
   contactPhone: { value: /^01[0125][0-9]{8}$/, isValid: false },
-  contactEmail: { value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, isValid: false }};
+  contactEmail: {
+    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+    isValid: false,
+  },
+};
 
 if (localStorage.getItem("contacts") != null) {
   contactsData = JSON.parse(localStorage.getItem("contacts"));
   displayContacts();
 } else {
-  document.getElementById("contactsList").innerHTML =`<div class="col-12 text-center" id="no-contacts">
+  document.getElementById("contactsList").innerHTML =
+    `<div class="col-12 text-center" id="no-contacts">
          <div class="mx-auto mb-3 rounded-4 d-flex align-items-center justify-content-center"><i class="fa fa-address-book"></i></div>
          <p class="fw-medium m-0">No contacts found</p>
          <p class="fs-875 mt-1">Click "Add Contact" to get started</p>
@@ -34,7 +40,7 @@ if (localStorage.getItem("contacts") != null) {
 
 // Add Function
 function addNewContact() {
-  currentIndex = null
+  currentIndex = null;
   var contactInfo = {
     image: imageInput.files[0]?.name,
     fullName: nameInput.value,
@@ -59,7 +65,7 @@ function addNewContact() {
   });
   updateContactBtn.classList.add("d-none");
   saveContactBtn.classList.remove("d-block");
-  clearModalData()
+  clearModalData();
 }
 
 // Clear Function
@@ -72,7 +78,7 @@ function clearModalData() {
   noteInput.value = "";
   isFavorite.checked = false;
   isEmergency.checked = false;
-  imageInput.value = '';
+  imageInput.value = "";
   document.getElementById("modalLabel").innerHTML = "Add New Contact";
   nameInput.classList.remove("is-invalid");
   nameInput.nextElementSibling.classList.add("d-none");
@@ -227,19 +233,27 @@ function displayContacts() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="mt-3">
-                                        <div class="contact-Cinfo-email d-flex align-items-center gap-2 mb-3">
+                                     <div class="mt-3">
+                                     ${
+                                       contactsData[i].email != ""
+                                         ? `  <div class="contact-Cinfo-email d-flex align-items-center gap-2 mb-3">
                                             <div class="rounded-2 d-flex align-items-center justify-content-center">
                                                 <i class="fa fa-envelope"></i>
                                             </div>
                                             <span class="fs-875 text-truncate">${contactsData[i].email}</span>
-                                        </div>
-                                        <div class="contact-Cinfo-adress d-flex align-items-center gap-2">
+                                        </div>`
+                                         : " "
+                                     }
+                                     ${
+                                       contactsData[i].address != ""
+                                         ? ` <div class="contact-Cinfo-adress d-flex align-items-center gap-2 mt-3">
                                             <div class=" rounded-2 d-flex align-items-center justify-content-center">
                                                 <i class="fa fa-location-dot "></i>
                                             </div>
                                             <span class="fs-875 text-truncate">${contactsData[i].address}</span>
-                                        </div>
+                                        </div> `
+                                         : ""
+                                     }
                                     </div>
                                     <div class="categery-flags  d-flex flex-wrap gap-2 mt-3">
                                     ${
@@ -277,12 +291,12 @@ function displayContacts() {
                                         <button onclick="contactFavoriteFun(${i})"
                                             class=" rounded-3  d-flex align-items-center justify-content-center footer-addFV  ${contactsData[i].isFav ? "active-favourite" : ""}"
                                             title="Favorite">
-                                            ${ contactsData[i].isFav ? `<i class="fa-solid fa-star"></i>` : `<i class="fa-regular fa-star"></i>`}
+                                            ${contactsData[i].isFav ? `<i class="fa-solid fa-star"></i>` : `<i class="fa-regular fa-star"></i>`}
                                         </button>
                                         <button  onclick="contactEmergencyFun(${i})"
                                             class="  rounded-3  d-flex align-items-center justify-content-center footer-addEM  ${contactsData[i].isEmerg ? "active-emergency" : ""}"
                                             title="Emergency">
-                                            ${ contactsData[i].isEmerg ? `<i class="fa fa-heart-pulse"></i>` : `<i class="fa-regular fa-heart"></i>`}
+                                            ${contactsData[i].isEmerg ? `<i class="fa fa-heart-pulse"></i>` : `<i class="fa-regular fa-heart"></i>`}
                                         </button>
                                         <button id="footer-editContact"
                                             onclick="editContactData(${i})"
@@ -326,7 +340,7 @@ function deleteContact(index) {
     confirmButtonText: "Yes, delete it!",
   }).then((result) => {
     if (result.isConfirmed) {
-      contactsData.splice(index, 1)
+      contactsData.splice(index, 1);
       localStorage.setItem("contacts", JSON.stringify(contactsData));
       displayContacts();
       Swal.fire({
@@ -337,7 +351,7 @@ function deleteContact(index) {
         timer: 1500,
       });
       if (searchInput.value !== "") {
-        searchInput.value = ""
+        searchInput.value = "";
       }
     }
   });
@@ -357,17 +371,16 @@ function editContactData(index) {
   updateContactBtn.classList.remove("d-none");
   saveContactBtn.classList.add("d-none");
   document.getElementById("modalLabel").innerHTML = "Edit Contact";
-  regex.contactName.isValid = true
-  regex.contactPhone.isValid = true
-  regex.contactEmail.isValid = true
-
+  regex.contactName.isValid = true;
+  regex.contactPhone.isValid = true;
+  regex.contactEmail.isValid = true;
 }
 
 function editContact() {
   for (var i = 0; i < contactsData.length; i++) {
     if (i == currentIndex) {
-      contactsData[currentIndex].image = imageInput.files[0]?.name,
-        contactsData[currentIndex].fullName = nameInput.value;
+      ((contactsData[currentIndex].image = imageInput.files[0]?.name),
+        (contactsData[currentIndex].fullName = nameInput.value));
       contactsData[currentIndex].phone = phoneInput.value;
       contactsData[currentIndex].email = emailInput.value;
       contactsData[currentIndex].address = addressInput.value;
@@ -399,9 +412,11 @@ function searchContacts() {
   allContacts = ``;
   for (var i = 0; i < contactsData.length; i++) {
     var { name, color } = backgroundColor(contactsData[i].fullName);
-    if (contactsData[i].fullName.toLowerCase().includes(term) ||
+    if (
+      contactsData[i].fullName.toLowerCase().includes(term) ||
       contactsData[i].email.toLowerCase().includes(term) ||
-      contactsData[i].phone.toLowerCase().includes(term)) {
+      contactsData[i].phone.toLowerCase().includes(term)
+    ) {
       allContacts += `<div class="col-12 col-sm-6">
                           <div class="contact-card  bg-white  h-100   overflow-hidden d-flex flex-column">
                               <div class="card-body p-4 pb-3 flex-grow-1">
@@ -409,20 +424,29 @@ function searchContacts() {
                                       <div class="position-relative flex-shrink-0">
                                           <div class="contact-photo-contain fs-1-125 overflow-hidden position-relative text-white d-flex align-items-center justify-content-center rounded-4 fw-semibold"
                                               style="background: ${contactsData[i].image && contactsData[i].image.length > 0 ? "white" : color}">
-                                              ${contactsData[i].image ? `<img src="./images/${contactsData[i].image}" alt="${contactsData[i].fullName}"
+                                              ${
+                                                contactsData[i].image
+                                                  ? `<img src="./images/${contactsData[i].image}" alt="${contactsData[i].fullName}"
                                             class="w-100 h-100 object-fit-cover position-absolute top-0 start-0">`
-                                            : `<span class="z-0">${name}</span>`}
+                                                  : `<span class="z-0">${name}</span>`
+                                              }
                                           </div>
-                                        ${contactsData[i].isFav ?
-                                        `<div id="Favorites-flag"
+                                        ${
+                                          contactsData[i].isFav
+                                            ? `<div id="Favorites-flag"
                                                 class="position-absolute text-white  rounded-circle d-flex align-items-center justify-content-center">
                                                 <i class="fa fa-star"></i>
-                                        </div>` : "" } 
-                                        ${contactsData[i].isEmerg ? 
-                                        `<div id="Emergency-flag"
+                                        </div>`
+                                            : ""
+                                        } 
+                                        ${
+                                          contactsData[i].isEmerg
+                                            ? `<div id="Emergency-flag"
                                                 class="position-absolute text-white rounded-circle d-flex align-items-center justify-content-center">
                                                 <i class="fa fa-heart-pulse"></i>
-                                        </div>` : "" }
+                                        </div>`
+                                            : ""
+                                        }
                                       </div>
                                       <div class="flex-grow-1 pt-1">
                                         <h3 class="fw-semibold fs-6 text-truncate">${contactsData[i].fullName}</h3>
@@ -435,30 +459,41 @@ function searchContacts() {
                                       </div>
                                     </div>
                                   <div class="mt-3">
-                                      <div class="contact-Cinfo-email d-flex align-items-center gap-2 mb-3">
-                                          <div class="rounded-2 d-flex align-items-center justify-content-center">
-                                              <i class="fa fa-envelope"></i>
-                                          </div>
-                                          <span class="fs-875 text-truncate">${contactsData[i].email}</span>
-                                      </div>
-                                      <div class="contact-Cinfo-adress d-flex align-items-center gap-2">
-                                        <div class=" rounded-2 d-flex align-items-center justify-content-center">
+                                     ${
+                                       contactsData[i].email != ""
+                                         ? `  <div class="contact-Cinfo-email d-flex align-items-center gap-2 mb-3">
+                                            <div class="rounded-2 d-flex align-items-center justify-content-center">
+                                                <i class="fa fa-envelope"></i>
+                                            </div>
+                                            <span class="fs-875 text-truncate">${contactsData[i].email}</span>
+                                        </div>`
+                                         : " "
+                                     }
+                                     ${
+                                       contactsData[i].address != ""
+                                         ? ` <div class="contact-Cinfo-adress d-flex align-items-center gap-2 mt-3">
+                                            <div class=" rounded-2 d-flex align-items-center justify-content-center">
                                                 <i class="fa fa-location-dot "></i>
-                                        </div>
-                                        <span class="fs-875 text-truncate">${contactsData[i].address}</span>
-                                      </div>
+                                            </div>
+                                            <span class="fs-875 text-truncate">${contactsData[i].address}</span>
+                                        </div> `
+                                         : ""
+                                     }
                                   </div>
                                   <div class="categery-flags  d-flex flex-wrap gap-2 mt-3">
-                                    ${contactsData[i].group == "family" ? `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#dbeafe ;color: #1447e6;">Family</span>`
-                                        : contactsData[i].group == "friends" ?
-                                          `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#dcfce7 ;color: #008236;">Friends</span>`
-                                        : contactsData[i].group == "work" ?
-                                          `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#f3e8ff ;color: #8200db;">Work</span>`
-                                        : contactsData[i].group == "school" ?
-                                          `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#fef3c6 ;color: #bb4d00;">School</span>`
-                                        : contactsData[i].group == "other" ?
-                                          `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#f6f3f4 ;color: #364153;">Other</span>`
-                                        : "" }
+                                    ${
+                                      contactsData[i].group == "family"
+                                        ? `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#dbeafe ;color: #1447e6;">Family</span>`
+                                        : contactsData[i].group == "friends"
+                                          ? `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#dcfce7 ;color: #008236;">Friends</span>`
+                                          : contactsData[i].group == "work"
+                                            ? `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#f3e8ff ;color: #8200db;">Work</span>`
+                                            : contactsData[i].group == "school"
+                                              ? `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#fef3c6 ;color: #bb4d00;">School</span>`
+                                              : contactsData[i].group == "other"
+                                                ? `<span class="px-2 py-1  rounded-2  fw-medium " style="background-color:#f6f3f4 ;color: #364153;">Other</span>`
+                                                : ""
+                                    }
                                         <span class="px-2 py-1  rounded-2 fw-medium  emergency-category ${contactsData[i].isEmerg ? "d-block" : "d-none"}">
                                         <i class="fa fa-heart-pulse me-1"></i>Emergency</span>
                                     </div>
@@ -486,7 +521,7 @@ function searchContacts() {
                                         <button  onclick="contactEmergencyFun(${i})"
                                             class="  rounded-3  d-flex align-items-center justify-content-center footer-addEM  ${contactsData[i].isEmerg ? "active-emergency" : ""}"
                                             title="Emergency">
-                                            ${contactsData[i].isEmerg? `<i class="fa fa-heart-pulse"></i>`: `<i class="fa-regular fa-heart"></i>`}
+                                            ${contactsData[i].isEmerg ? `<i class="fa fa-heart-pulse"></i>` : `<i class="fa-regular fa-heart"></i>`}
                                         </button>
                                         <button id="footer-editContact"
                                             onclick="editContactData(${i})"
@@ -504,17 +539,21 @@ function searchContacts() {
                                 </div>
                             </div>
                         </div> `;
-    }else {
-      allContacts = `<div class="col-12 text-center" id="no-contacts">
-    <div class="mx-auto mb-3 rounded-4 d-flex align-items-center justify-content-center"><i class="fa fa-address-book"></i></div>
-    <p class="fw-medium m-0">No contacts found</p>
-    <p class="fs-875 mt-1">Click "Add Contact" to get started</p>
-</div>`;
     }
   }
+
+if (allContacts === ``) {
+  document.getElementById("contactsList").innerHTML =
+    `<div class="col-12 text-center" id="no-contacts">
+                      <div class="mx-auto mb-3 rounded-4 d-flex align-items-center justify-content-center"><i class="fa fa-address-book"></i></div>
+                      <p class="fw-medium m-0">No contacts found</p>
+                      <p class="fs-875 mt-1">Click "Add Contact" to get started</p>
+                    </div>`;
+} else {
   document.getElementById("contactsList").innerHTML = allContacts;
 }
-// Validation Functions 
+}
+// Validation Functions
 function valid(element) {
   if (regex[element.id].value.test(element.value) == false) {
     element.nextElementSibling.classList.remove("d-none");
@@ -524,9 +563,12 @@ function valid(element) {
     element.nextElementSibling.classList.add("d-none");
     regex[element.id].isValid = true;
   }
-  if (element.value == '') {
+  if (element.value == "") {
     element.classList.remove("is-invalid");
     element.nextElementSibling.classList.add("d-none");
+  }
+  if (emailInput.value == "") {
+    regex.contactEmail.isValid = true;
   }
 }
 
@@ -591,7 +633,7 @@ function FormAlarts() {
     });
     return false;
   }
-  return true
+  return true;
 }
 function findDuplicateContact(phoneNumber) {
   for (var i = 0; i < contactsData.length; i++) {
@@ -636,18 +678,41 @@ updateContactBtn.addEventListener("click", function () {
 // Background Color
 function backgroundColor(contactName) {
   var avatar = {
-    name: contactName.trim().split(" ").map((word) => word[0]).splice(0, 2).join("").toUpperCase(),
+    name: contactName
+      .trim()
+      .split(" ")
+      .map((word) => word[0])
+      .splice(0, 2)
+      .join("")
+      .toUpperCase(),
     color: randomColor(contactName),
   };
   return avatar;
 }
 
 function randomColor(contactName) {
-  var colors = ["#EF5350", "#EC407A", "#AB47BC", "#7E57C2", "#5C6BC0", "#42A5F5", "#29B6F6", "#26C6DA", "#26A69A",
-    "#66BB6A", "#9CCC65", "#D4E157", "#FFEE58", "#FFCA28", "#FFA726", "#FF7043"];
+  var colors = [
+    "#EF5350",
+    "#EC407A",
+    "#AB47BC",
+    "#7E57C2",
+    "#5C6BC0",
+    "#42A5F5",
+    "#29B6F6",
+    "#26C6DA",
+    "#26A69A",
+    "#66BB6A",
+    "#9CCC65",
+    "#D4E157",
+    "#FFEE58",
+    "#FFCA28",
+    "#FFA726",
+    "#FF7043",
+  ];
   var hash = 0;
   for (var i = 0; i < contactName.length; i++) {
     hash = contactName.charCodeAt(i) + ((hash << 5) - hash);
   }
   return colors[Math.abs(hash) % colors.length];
 }
+
